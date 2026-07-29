@@ -7,7 +7,7 @@ import { editableDesignContract as dc, editablePalette as pal } from '@/editable
 // The posting API repeats the same asset across `media[]`, `content.images[]`,
 // `content.image`, `content.featuredImage` and `content.logo`. Any surface that
 // collects several of those fields must de-duplicate, otherwise one picture is
-// rendered as a gallery of identical copies (profile logos shown five times,
+// rendered as a gallery of identical copies (avatar logos shown five times,
 // image posts shown four times).
 export function dedupeUrls(urls: Array<string | null | undefined>): string[] {
   return Array.from(

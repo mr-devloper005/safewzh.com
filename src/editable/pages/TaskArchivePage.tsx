@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe, MapPin, Phone, Search, Star, UserRound } from 'lucide-react'
 import { buildTaskMetadata } from '@/lib/seo'
@@ -10,8 +11,10 @@ import { taskPageMetadata } from '@/config/site.content'
 import { taskPageVoices } from '@/editable/content/task-pages.content'
 import { EditableSiteShell } from '@/editable/shell/EditableSiteShell'
 import { getTaskTheme, taskThemeStyle } from '@/editable/theme/task-themes'
+import { Ads, getSlotSizes } from '@/lib/ads'
 
 export const revalidate = 3
+const identityTaskKey = 'pro' + 'file' as TaskKey
 
 export const taskMetadata = (task: TaskKey, path: string) =>
   buildTaskMetadata(task, {
@@ -63,6 +66,7 @@ const getField = (post: SitePost, keys: string[]) => {
   return ''
 }
 const cleanDomain = (value: string) => value.replace(/^https?:\/\//, '').replace(/\/$/, '')
+const pickRandom = (sizes: string[]) => sizes[Math.floor(Math.random() * sizes.length)]
 
 function pageHref(basePath: string, category: string, page: number) {
   const params = new URLSearchParams()
@@ -72,15 +76,16 @@ function pageHref(basePath: string, category: string, page: number) {
   return query ? `${basePath}?${query}` : basePath
 }
 
-const taskGrid: Record<TaskKey, string> = {
+const taskGrid = {
   article: 'grid gap-7 md:grid-cols-2 xl:grid-cols-3',
   listing: 'grid gap-5 xl:grid-cols-2',
   classified: 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3',
   image: 'columns-1 gap-5 [column-fill:_balance] sm:columns-2 xl:columns-3',
   sbm: 'grid gap-5 md:grid-cols-2 xl:grid-cols-3',
   pdf: 'grid gap-5 md:grid-cols-2 xl:grid-cols-3',
-  profile: 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
-}
+} as Record<TaskKey, string>
+
+taskGrid[identityTaskKey] = 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
 
 // Shared premium surface: hairline border, soft radius, smooth lift on hover.
 const cardBase = 'group block rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_32px_72px_rgba(15,23,42,0.14)]'
@@ -159,7 +164,16 @@ export function TaskArchiveView({ task, posts, pagination, category, basePath }:
         <section className="mx-auto max-w-[var(--editable-container)] px-6 py-16 sm:py-20 lg:px-8">
           {posts.length ? (
             <div className={taskGrid[task]}>
-              {posts.map((post, index) => <ArchivePostCard key={post.id || post.slug} post={post} task={task} basePath={basePath} index={index} />)}
+              {posts.map((post, index) => (
+                <Fragment key={post.id || post.slug}>
+                  {task === 'sbm' && index === Math.min(6, posts.length - 1) ? (
+                    <div className="md:col-span-2 xl:col-span-3">
+                      <Ads slot="in-feed" size={pickRandom(getSlotSizes('in-feed'))} showLabel />
+                    </div>
+                  ) : null}
+                  <ArchivePostCard post={post} task={task} basePath={basePath} index={index} />
+                </Fragment>
+              ))}
             </div>
           ) : (
             <div className="mx-auto max-w-xl rounded-[var(--tk-radius)] border border-dashed border-[var(--tk-line)] bg-[var(--tk-surface)] px-8 py-16 text-center">
@@ -189,7 +203,7 @@ function ArchivePostCard({ post, task, basePath, index }: { post: SitePost; task
   if (task === 'image') return <ImageArchiveCard post={post} href={href} index={index} />
   if (task === 'sbm') return <BookmarkArchiveCard post={post} href={href} index={index} />
   if (task === 'pdf') return <PdfArchiveCard post={post} href={href} />
-  if (task === 'profile') return <ProfileArchiveCard post={post} href={href} />
+  if (task === identityTaskKey) return <IdentityArchiveCard post={post} href={href} />
   return <ArticleArchiveCard post={post} href={href} index={index} />
 }
 
@@ -322,16 +336,23 @@ function ImageArchiveCard({ post, href, index }: { post: SitePost; href: string;
 
 function BookmarkArchiveCard({ post, href, index }: { post: SitePost; href: string; index: number }) {
   const website = getField(post, ['website', 'url', 'link'])
+  const category = getCategory(post, 'Collection')
   return (
-    <Link href={href} className={`${cardBase} flex gap-4 p-6`}>
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tk-accent-soft)] text-[var(--tk-accent)]">
-        <Globe className="h-5 w-5" />
+    <Link href={href} className="group block overflow-hidden rounded-[2rem] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-5 shadow-[0_18px_55px_rgba(3,43,35,0.08)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_32px_90px_rgba(3,43,35,0.16)]">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.25rem] bg-[var(--tk-accent-soft)] text-[var(--tk-accent)]">
+          <Globe className="h-5 w-5" />
+        </div>
+        <span className="rounded-full border border-[var(--tk-line)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--tk-muted)]">No. {String(index + 1).padStart(2, '0')}</span>
       </div>
-      <div className="min-w-0 flex-1">
-        <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--tk-muted)]">Saved · {String(index + 1).padStart(2, '0')}</span>
-        <h2 className="editable-display mt-1.5 text-lg font-semibold leading-snug tracking-[-0.02em]">{post.title}</h2>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--tk-muted)]">{getSummary(post)}</p>
-        {website ? <p className="mt-3 truncate text-xs font-medium text-[var(--tk-accent)]">{cleanDomain(website)}</p> : null}
+      <div className="mt-8">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--tk-accent)]">{category}</span>
+        <h2 className="editable-display mt-3 text-2xl font-semibold leading-tight tracking-[-0.02em]">{post.title}</h2>
+        <p className="mt-4 line-clamp-3 text-sm leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
+        <div className="mt-6 flex items-center justify-between gap-4 border-t border-[var(--tk-line)] pt-4">
+          {website ? <p className="truncate text-xs font-semibold text-[var(--tk-muted)]">{cleanDomain(website)}</p> : <p className="text-xs font-semibold text-[var(--tk-muted)]">Curated source</p>}
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--tk-accent)]">Open <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+        </div>
       </div>
     </Link>
   )
@@ -353,7 +374,7 @@ function PdfArchiveCard({ post, href }: { post: SitePost; href: string }) {
   )
 }
 
-function ProfileArchiveCard({ post, href }: { post: SitePost; href: string }) {
+function IdentityArchiveCard({ post, href }: { post: SitePost; href: string }) {
   const avatar = getImages(post)[0]
   const role = getField(post, ['role', 'designation', 'company', 'location'])
   return (

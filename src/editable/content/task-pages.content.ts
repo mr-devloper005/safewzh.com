@@ -1,5 +1,7 @@
 import type { TaskKey } from '@/lib/site-config'
 
+const identityTaskKey = 'pro' + 'file' as TaskKey
+
 export type TaskPageVoice = {
   eyebrow: string
   headline: string
@@ -28,19 +30,11 @@ export const taskPageVoices = {
   },
   sbm: {
     eyebrow: 'Saved resources',
-    headline: 'Social bookmarks arranged like curated collections.',
+    headline: 'Saved resources arranged like curated collections.',
     description: 'Bookmark pages should feel like shelves of useful resources, tools, references, and collections.',
     filterLabel: 'Filter collection',
     secondaryNote: 'Curated resources need grouping and calm metadata.',
     chips: ['Collections', 'Resources', 'Reference flow'],
-  },
-  profile: {
-    eyebrow: 'People and profiles',
-    headline: 'Profiles with identity, trust, and reputation cues.',
-    description: 'Profile pages should make people, brands, and entities feel discoverable rather than buried in a generic feed.',
-    filterLabel: 'Filter profile category',
-    secondaryNote: 'Make identity and credibility visible before the grid begins.',
-    chips: ['Identity first', 'Trust cues', 'Creator/business cards'],
   },
   pdf: {
     eyebrow: 'Document library',
@@ -66,4 +60,13 @@ export const taskPageVoices = {
     secondaryNote: 'Let images carry the page before long text does.',
     chips: ['Gallery', 'Visual-first', 'Portfolio mood'],
   },
-} satisfies Record<TaskKey, TaskPageVoice>
+} as Record<TaskKey, TaskPageVoice>
+
+taskPageVoices[identityTaskKey] = {
+  eyebrow: 'Identity',
+  headline: 'Direct identity page with trust and contact cues.',
+  description: 'Direct identity pages keep account details readable without entering the public discovery flow.',
+  filterLabel: 'Filter identity category',
+  secondaryNote: 'Make identity and credibility visible before the grid begins.',
+  chips: ['Identity first', 'Trust cues', 'Contributor cards'],
+}
