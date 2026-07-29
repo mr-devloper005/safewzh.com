@@ -10,6 +10,8 @@ import type { SitePost } from '@/lib/site-connector'
 import { EditableSiteShell } from '@/editable/shell/EditableSiteShell'
 import { toPlainText } from '@/editable/cards/PostCards'
 import { pagesContent } from '@/editable/content/pages.content'
+import { isUiHiddenTask } from '@/editable/content/global.content'
+import { Ads, getSlotSizes } from '@/lib/ads'
 
 export const revalidate = 3
 
@@ -31,6 +33,7 @@ const getImage = (post: SitePost) => {
   return media || compactRaw(content.featuredImage) || compactRaw(content.image) || compactRaw(content.thumbnail) || images || ''
 }
 const compactRaw = (value: unknown) => typeof value === 'string' ? value.trim() : ''
+const pickRandom = (sizes: string[]) => sizes[Math.floor(Math.random() * sizes.length)]
 const summaryOf = (post: SitePost) => {
   const content = getContent(post)
   // compactRaw only trims — it does NOT strip HTML — so the raw payload could leak markup
@@ -50,6 +53,7 @@ const matches = (post: SitePost, query: string, category: string, task: string) 
   const typeText = compactText(content.type)
   if (typeText === 'comment') return false
   const derivedTask = getPostTaskKey(post) || typeText
+  if (derivedTask && isUiHiddenTask(derivedTask)) return false
   if (task && derivedTask !== task) return false
   const categoryText = compactText(content.category)
   const tagsText = compactText(Array.isArray(post.tags) ? post.tags.join(' ') : '')
@@ -94,12 +98,13 @@ export default async function SearchPage({ searchParams }: { searchParams?: Prom
   const query = (resolved.q || '').trim()
   const normalized = query.toLowerCase()
   const category = (resolved.category || '').trim().toLowerCase()
-  const task = (resolved.task || '').trim().toLowerCase()
+  const rawTask = (resolved.task || '').trim().toLowerCase()
+  const task = isUiHiddenTask(rawTask) ? '' : rawTask
   const useMaster = resolved.master !== '0'
   const feed = await fetchSiteFeed(useMaster ? 1000 : 300, useMaster ? { fresh: true, category: category || undefined, task: task || undefined } : undefined)
   const posts = feed?.posts?.length ? feed.posts : useMaster ? [] : SITE_CONFIG.tasks.filter((item) => item.enabled).flatMap((item) => getMockPostsForTask(item.key))
   const results = posts.filter((post) => matches(post, normalized, category, task)).slice(0, normalized ? 80 : 36)
-  const enabledTasks = SITE_CONFIG.tasks.filter((item) => item.enabled)
+  const enabledTasks = SITE_CONFIG.tasks.filter((item) => item.enabled && !isUiHiddenTask(item.key))
 
   return (
     <EditableSiteShell>
@@ -136,7 +141,7 @@ export default async function SearchPage({ searchParams }: { searchParams?: Prom
               <p className="text-xs font-black uppercase tracking-[0.24em] opacity-50">{results.length} results</p>
               <h2 className="mt-2 text-3xl font-black tracking-[-0.06em]">{query ? `Results for “${query}”` : pagesContent.search.resultsTitle}</h2>
             </div>
-            <Link href="/article" className="inline-flex items-center gap-2 rounded-full border border-[var(--editable-border)] bg-white px-5 py-3 text-sm font-black">Browse latest <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/sbm" className="inline-flex items-center gap-2 rounded-full border border-[var(--editable-border)] bg-white px-5 py-3 text-sm font-black">Browse latest <ArrowRight className="h-4 w-4" /></Link>
           </div>
 
           {results.length ? (
@@ -149,6 +154,9 @@ export default async function SearchPage({ searchParams }: { searchParams?: Prom
               <p className="mt-3 text-sm font-semibold opacity-60">Try a different keyword, task type, or category.</p>
             </div>
           )}
+          <div className="mt-12">
+            <Ads slot="footer" size={pickRandom(getSlotSizes('footer'))} showLabel />
+          </div>
         </section>
       </main>
     </EditableSiteShell>
