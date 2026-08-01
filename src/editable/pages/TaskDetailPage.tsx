@@ -384,12 +384,6 @@ function BookmarkDetail({ post, related }: { post: SitePost; related: SitePost[]
           <BodyContent post={post} />
         </article>
         <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-white p-6 shadow-[0_22px_70px_rgba(3,43,35,0.08)]">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--tk-muted)]">Resource card</p>
-            <h2 className="editable-display mt-4 text-2xl font-semibold leading-tight">{post.title}</h2>
-            <p className="mt-3 text-sm leading-6 text-[var(--tk-muted)]">{domain}</p>
-            {website ? <Link href={website} target="_blank" rel="noreferrer" className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--tk-accent)] px-5 py-3 text-sm font-semibold text-[var(--tk-on-accent)]">Visit resource <ExternalLink className="h-4 w-4" /></Link> : null}
-          </div>
           <Ads slot="sidebar" size={pickRandom(getSlotSizes('sidebar'))} showLabel />
           <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-6">
             <p className="text-sm font-semibold">Trust notes</p>
